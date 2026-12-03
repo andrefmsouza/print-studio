@@ -2,7 +2,7 @@
  * PrintStudio — Brazilian Portuguese (pt-BR) UI translation.
  * Usage (browser):  <script src="print-studio.js"></script><script src="locales/pt-BR.js"></script>
  *                   PrintStudio.open({ lang: 'pt-BR', ... })  or  PrintStudio.setLanguage('pt-BR')
- * Usage (bundler):  import ptBR from 'print-studio/locales/pt-BR'; PrintStudio.addLocale('pt-BR', ptBR);
+ * Usage (bundler):  import ptBR from '@andrefmsouza/print-studio/locales/pt-BR'; PrintStudio.addLocale('pt-BR', ptBR);
  */
 (function (root, factory) {
   const dict = factory();

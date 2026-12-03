@@ -1,4 +1,4 @@
-// Type definitions for print-studio 0.2
+// Type definitions for @andrefmsouza/print-studio 0.2
 
 export as namespace PrintStudio;
 export = PrintStudio;

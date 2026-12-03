@@ -1,5 +1,5 @@
 {
-  "name": "print-studio",
+  "name": "@andrefmsouza/print-studio",
   "version": "0.2.0",
   "description": "Visual print-layout editor for the web: design headers, footers and reports in mm/pt, edit them on the page, and print exactly what you see (HTML, PDF or PNG).",
   "keywords": [
@@ -53,6 +53,9 @@
     "types/*.d.ts"
   ],
   "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "lint": "eslint .",

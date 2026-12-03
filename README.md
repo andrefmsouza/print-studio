@@ -25,20 +25,20 @@ PrintStudio fixes that by design:
 ## Install
 
 ```bash
-npm install print-studio
+npm install @andrefmsouza/print-studio
 ```
 
 or with a script tag:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/print-studio/dist/print-studio.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@andrefmsouza/print-studio/dist/print-studio.min.js"></script>
 <!-- optional UI translation -->
-<script src="https://cdn.jsdelivr.net/npm/print-studio/locales/pt-BR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@andrefmsouza/print-studio/locales/pt-BR.js"></script>
 ```
 
 ```js
-import PrintStudio from 'print-studio';            // ES modules
-const PrintStudio = require('print-studio');       // CommonJS
+import PrintStudio from '@andrefmsouza/print-studio';        // ES modules
+const PrintStudio = require('@andrefmsouza/print-studio');   // CommonJS
 ```
 
 ## Quick start
@@ -170,7 +170,7 @@ The UI is in English. Translations are dictionaries keyed by the English text:
 
 ```js
 // <script src="locales/pt-BR.js"> registers itself; with a bundler:
-import ptBR from 'print-studio/locales/pt-BR';
+import ptBR from '@andrefmsouza/print-studio/locales/pt-BR';
 PrintStudio.addLocale('pt-BR', ptBR);
 
 PrintStudio.setLanguage('pt-BR');                      // default for every editor
