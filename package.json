@@ -1,0 +1,71 @@
+{
+  "name": "print-studio",
+  "version": "0.2.0",
+  "description": "Visual print-layout editor for the web: design headers, footers and reports in mm/pt, edit them on the page, and print exactly what you see (HTML, PDF or PNG).",
+  "keywords": [
+    "print",
+    "printing",
+    "report",
+    "report-designer",
+    "page-layout",
+    "wysiwyg",
+    "header",
+    "footer",
+    "pdf",
+    "pagination",
+    "a4",
+    "editor"
+  ],
+  "license": "MIT",
+  "author": "André Souza",
+  "homepage": "https://github.com/andrefmsouza/print-studio#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andrefmsouza/print-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/andrefmsouza/print-studio/issues"
+  },
+  "main": "./dist/print-studio.js",
+  "module": "./dist/print-studio.mjs",
+  "types": "./types/index.d.ts",
+  "unpkg": "./dist/print-studio.min.js",
+  "jsdelivr": "./dist/print-studio.min.js",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "import": "./dist/print-studio.mjs",
+      "require": "./dist/print-studio.js",
+      "default": "./dist/print-studio.js"
+    },
+    "./locales/pt-BR": {
+      "types": "./types/locale.d.ts",
+      "import": "./dist/locales/pt-BR.mjs",
+      "require": "./locales/pt-BR.js",
+      "default": "./locales/pt-BR.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "locales",
+    "types/*.d.ts"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc -p types/tsconfig.json",
+    "check": "npm run lint && npm run typecheck && npm run build",
+    "demo": "npx --yes http-server -c-1 -p 5179 .",
+    "prepublishOnly": "npm run check"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "esbuild": "^0.24.2",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "typescript": "^5.7.2"
+  }
+}

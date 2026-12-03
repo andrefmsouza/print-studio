@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PrintStudio demo</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --line:#e3e6eb; --text:#1b2230; --muted:#667085; --accent:#2563eb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--text); background:var(--bg); }
+  .app { display:grid; grid-template-columns:230px 1fr; min-height:100vh; }
+  nav { background:#111827; color:#cbd5e1; padding:18px 12px; }
+  nav .brand { color:#fff; font-weight:700; margin:0 8px 18px; }
+  nav .grp { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:#6b7280; margin:16px 8px 6px; }
+  nav a { display:block; padding:7px 10px; border-radius:6px; color:inherit; text-decoration:none; }
+  nav a.active, nav a:hover { background:#1f2937; color:#fff; }
+  nav label { display:block; margin:6px 8px; font-size:12px; }
+  nav select { width:100%; margin-top:4px; font:inherit; padding:4px; border-radius:6px; }
+  main { padding:28px 32px; max-width:1200px; min-width:0; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:18px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .opts { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:6px 16px; margin:10px 0 4px; }
+  .opts label { display:flex; gap:6px; align-items:center; font-size:13px; }
+  button { font:inherit; border:1px solid #cbd5e1; background:#fff; border-radius:7px; padding:7px 14px; cursor:pointer; }
+  button:hover { background:#f1f5f9; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.primary:hover { background:#1d4ed8; }
+  table.grid { width:100%; border-collapse:collapse; font-size:13px; }
+  table.grid th, table.grid td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; }
+  table.grid td.n, table.grid th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  pre, textarea.code { background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px; max-height:300px; overflow:auto; font:12px/1.45 ui-monospace,Consolas,monospace; width:100%; border:0; }
+  .hint { color:var(--muted); font-size:13px; }
+  .preview { background:#e5e9ef; padding:16px; border-radius:8px; overflow:hidden; }
+  .embed { height:640px; margin-top:12px; }
+  [hidden] { display:none !important; }
+  /* Example of styling the editor with the host system's CSS, through a custom className */
+  .my-company-editor .ps-top { background:#0f172a; color:#fff; border-color:#0f172a; }
+  .my-company-editor .ps-top .ps-status { color:#94a3b8; }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav>
+    <div class="brand">Example System</div>
+    <div class="grp">Settings</div>
+    <a href="#header" data-screen="header">Report header</a>
+    <div class="grp">Reports</div>
+    <a href="#sales" data-screen="sales">Monthly sales</a>
+    <a href="#html" data-screen="html">HTML output</a>
+    <div class="grp">Demo options</div>
+    <label>Language
+      <select id="opt-lang"><option value="en">English</option><option value="pt-BR">Português (Brasil)</option></select>
+    </label>
+    <label>Editor theme
+      <select id="opt-theme">
+        <option value="default">Default</option>
+        <option value="teal">Teal, square corners</option>
+        <option value="rose">Rose, rounded</option>
+        <option value="custom">Dark top bar (className)</option>
+      </select>
+    </label>
+  </nav>
+
+  <main>
+    <!-- Screen 1: the customer designs the default header once -->
+    <section id="screen-header" hidden>
+      <h1>Report header</h1>
+      <p class="sub">Design the header and footer every report uses. Widths are proportional, so the same header works in portrait and landscape.</p>
+      <div class="card">
+        <div class="row">
+          <button class="primary" id="btn-edit-header">Edit header and footer</button>
+          <button id="btn-reset">Restore default</button>
+        </div>
+        <p class="hint">The template is saved as JSON (localStorage here; your database in a real system).</p>
+      </div>
+      <div class="card">
+        <h2>Preview — <code>PrintStudio.viewer()</code>, the same renderer used for printing</h2>
+        <div class="preview" id="mini"></div>
+      </div>
+      <div class="card">
+        <h2>Saved JSON</h2>
+        <pre id="json-out"></pre>
+      </div>
+    </section>
+
+    <!-- Screen 2: any report of the system -->
+    <section id="screen-sales" hidden>
+      <h1>Monthly sales</h1>
+      <p class="sub">November 2026 · <span id="count"></span> orders</p>
+      <div class="card">
+        <div class="row">
+          <button class="primary" id="btn-print">Print…</button>
+          <button id="btn-embed">Open embedded</button>
+          <button id="btn-print-direct">Print directly (no editor)</button>
+          <button id="btn-reset-report">Discard this report's adjustments</button>
+        </div>
+        <p class="hint">“Print…” opens the editable preview: change the orientation, write on the page, drag things around, resize the header… What you see is what gets printed.</p>
+        <b style="font-size:13px">What the user may change (the <code>disable</code> option):</b>
+        <div class="opts" id="perm-opts"></div>
+        <div class="embed" id="embed" hidden></div>
+      </div>
+      <div class="card" style="overflow:auto">
+        <table class="grid" id="sales-table"></table>
+      </div>
+    </section>
+
+    <!-- Screen 3: rendering to HTML for display / another component -->
+    <section id="screen-html" hidden>
+      <h1>HTML output</h1>
+      <p class="sub">The same engine can render a document as HTML, to show on screen or pass to another component.</p>
+      <div class="card">
+        <div class="row">
+          <button class="primary" id="btn-html">Generate HTML with <code>PrintStudio.toHTML()</code></button>
+          <span class="hint" id="html-info"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Rendered by another component (plain <code>innerHTML</code> inside a Shadow DOM)</h2>
+        <div id="html-host" style="overflow:auto;background:#e5e9ef;padding:12px;border-radius:8px;max-height:520px"></div>
+      </div>
+      <div class="card">
+        <h2>HTML string</h2>
+        <textarea class="code" id="html-out" rows="10" readonly></textarea>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="../src/print-studio.js"></script>
+<script src="../locales/pt-BR.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

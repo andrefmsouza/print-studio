@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "lib": ["es2020", "dom"],
+    "types": []
+  },
+  "files": ["index.d.ts", "locale.d.ts", "test.ts"]
+}
