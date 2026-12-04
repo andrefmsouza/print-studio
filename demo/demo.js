@@ -62,13 +62,22 @@
     ['dragdrop', 'Drag and drop'],
     ['resize', 'Resize with the mouse'],
     ['position', 'Fine positioning'],
+    ['floating', 'Free elements'],
+    ['labels', 'Label sheets'],
+    ['barcode', 'Barcodes'],
+    ['qrcode', 'QR codes'],
+    ['text.rich', 'Mixed formatting in texts'],
     ['export.pdf', 'Export PDF'],
     ['export.png', 'Export PNG'],
+    ['export.xlsx', 'Export Excel'],
+    ['export.docx', 'Export Word'],
   ];
   const permBox = document.getElementById('perm-opts');
   PERMS.forEach(([id, label]) => {
     const l = document.createElement('label');
-    l.innerHTML = `<input type="checkbox" checked data-perm="${id}"> ${label}`;
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = true; cb.dataset.perm = id;
+    l.append(cb, ' ' + label);
     permBox.appendChild(l);
   });
   const disabledPerms = () => [...permBox.querySelectorAll('input:not(:checked)')].map((i) => i.dataset.perm);
@@ -147,10 +156,16 @@
   // ----------------------------------------------------------- screen 2: report
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
   document.getElementById('count').textContent = sales.length;
-  document.getElementById('sales-table').innerHTML =
-    '<thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Seller</th><th>City</th><th class="n">Qty</th><th class="n">Amount</th></tr></thead><tbody>' +
-    sales.map((v) => `<tr><td>${v.order}</td><td>${v.date}</td><td>${v.customer}</td><td>${v.seller}</td><td>${v.city}</td><td class="n">${v.quantity}</td><td class="n">${money.format(v.amount)}</td></tr>`).join('') +
-    '</tbody>';
+  // built with DOM APIs (never innerHTML with data)
+  const cell = (tag, text, cls) => { const c = document.createElement(tag); c.textContent = text; if (cls) c.className = cls; return c; };
+  const salesTable = document.getElementById('sales-table');
+  const thead = salesTable.createTHead().insertRow();
+  [['Order'], ['Date'], ['Customer'], ['Seller'], ['City'], ['Qty', 'n'], ['Amount', 'n']].forEach(([t, c]) => thead.append(cell('th', t, c)));
+  const tbody = salesTable.createTBody();
+  sales.forEach((v) => {
+    const tr = tbody.insertRow();
+    tr.append(cell('td', v.order), cell('td', v.date), cell('td', v.customer), cell('td', v.seller), cell('td', v.city), cell('td', v.quantity, 'n'), cell('td', money.format(v.amount), 'n'));
+  });
 
   const reportEditorOptions = (extra) => Object.assign(editorOptions(), {
     title: lang() === 'pt-BR' ? 'Imprimir · Vendas do mês' : 'Print · Monthly sales',
@@ -185,6 +200,41 @@
     const shadow = host.shadowRoot || host.attachShadow({ mode: 'open' });
     shadow.innerHTML = '<style>.ps-page{box-shadow:0 1px 4px rgba(0,0,0,.2)}</style>' + res.html;
   };
+
+  // ----------------------------------------------------------- screen 4: label sheet
+  const streets = ['Oak Avenue', 'Maple Street', 'Pine Road', 'Cedar Lane', 'Elm Court'];
+  const customerList = Array.from({ length: 40 }, (_, i) => ({
+    code: 'C' + String(1001 + i),
+    name: customers[i % customers.length],
+    street: `${100 + i * 7} ${streets[i % streets.length]}`,
+    city: `${cities[i % cities.length]}, IL 62${String(700 + i).padStart(3, '0')}`,
+  }));
+  const KEY_LABELS = 'printstudio.demo.labels';
+  const labelsTemplate = () => load(KEY_LABELS) || {
+    page: { size: 'A4', orientation: 'portrait', margins: { top: 15.1, right: 7.2, bottom: 0, left: 7.2 } },
+    font: { family: 'Arial, Helvetica, sans-serif', size: 9, color: '#111111' },
+    header: { enabled: false, rows: [] },
+    footer: { enabled: false, rows: [] },
+    body: [],
+    labels: {
+      enabled: true, source: 'customers', columns: 3, rows: 7, width: 63.5, height: 38.1, gapX: 2.5, gapY: 0, skip: 0,
+      elements: [
+        { type: 'text', value: '{{name}}', bold: true, x: 3, y: 3, width: 57.5, height: 5, autoShrink: true },
+        { type: 'text', value: '{{street}}\n{{city}}', x: 3, y: 9, width: 40, height: 12, fontSize: 8 },
+        { type: 'barcode', format: 'code128', value: '{{code}}', x: 3, y: 23, width: 36, height: 12, fontSize: 7 },
+        { type: 'qrcode', value: 'https://example.com/c/{{code}}', x: 46, y: 21, width: 14, height: 14 },
+      ],
+    },
+  };
+  document.getElementById('btn-labels').onclick = () => PrintStudio.open(Object.assign(editorOptions(), {
+    title: lang() === 'pt-BR' ? 'Etiquetas de clientes' : 'Customer labels',
+    template: labelsTemplate(),
+    data: { customers: customerList },
+    disable: disabledPerms(),
+    fileName: 'labels',
+    onSave: (t) => store(KEY_LABELS, t),
+  }));
+  document.getElementById('btn-labels-reset').onclick = () => store(KEY_LABELS, null);
 
   // ----------------------------------------------------------- navigation
   function route() {

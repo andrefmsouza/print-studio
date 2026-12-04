@@ -1,4 +1,4 @@
-// Type definitions for @andrefmsouza/print-studio 0.2
+// Type definitions for @andrefmsouza/print-studio 0.3
 
 export as namespace PrintStudio;
 export = PrintStudio;
@@ -38,10 +38,27 @@ declare namespace PrintStudio {
     locked?: boolean;
   }
 
+  /** Position and size of a free element (template.floating and labels.elements), in mm. */
+  interface FreePosition {
+    x?: number;
+    y?: number;
+    width?: number;
+    height?: number;
+    /** Free elements of template.floating only. Default 'all'. */
+    pages?: 'all' | 'first' | 'last' | 'notFirst';
+  }
+
   interface TextBlock extends BlockBase {
     type: 'text';
-    /** Plain text; supports {{path.to.data}}, {{page}}, {{pages}}, {{date}}, {{time}}. */
+    /**
+     * Plain text; supports {{path.to.data}}, {{page}}, {{pages}}, {{date}}, {{time}}.
+     * With rich: true it is HTML limited to b, i, u, s, sub, sup, br, span and div with color,
+     * background-color, font-weight, font-style, text-decoration and font-size (everything else is removed).
+     */
     value: string;
+    rich?: boolean;
+    /** Do not split this text across pages (it moves whole to the next page). */
+    keepTogether?: boolean;
     /** In pt. Defaults to the document font size. */
     fontSize?: number;
     fontFamily?: string;
@@ -61,6 +78,54 @@ declare namespace PrintStudio {
     /** In mm. */
     height: number;
     align?: Align;
+  }
+
+  interface ShapeBlock extends BlockBase {
+    type: 'shape';
+    shape?: 'rect' | 'rounded' | 'ellipse';
+    /** Corner radius in mm (rounded). */
+    radius?: number;
+    fill?: string;
+    /** In pt; 0 = no border. */
+    borderWidth?: number;
+    borderStyle?: 'solid' | 'dashed' | 'dotted';
+    borderColor?: string;
+    /** In mm (in the flow; free elements use width/height). */
+    height?: number;
+    /** In mm; omit for the full width. */
+    width?: number;
+    align?: 'left' | 'center' | 'right';
+  }
+
+  type BarcodeFormat = 'code128' | 'ean13' | 'ean8' | 'upca';
+
+  interface BarcodeBlock extends BlockBase {
+    type: 'barcode';
+    format?: BarcodeFormat;
+    /** Value or {{variable}}. EAN/UPC check digits are added when missing. */
+    value: string;
+    /** Bar height in mm. */
+    height?: number;
+    /** Width of the narrowest bar in mm. Default 0.33. */
+    moduleWidth?: number;
+    /** Total width in mm (overrides moduleWidth). */
+    width?: number;
+    showText?: boolean;
+    fontSize?: number;
+    color?: string;
+    align?: 'left' | 'center' | 'right';
+  }
+
+  interface QRCodeBlock extends BlockBase {
+    type: 'qrcode';
+    /** Value or {{variable}}. */
+    value: string;
+    /** In mm. */
+    size?: number;
+    /** Error correction level. Default 'M'. */
+    ecc?: 'L' | 'M' | 'Q' | 'H';
+    color?: string;
+    align?: 'left' | 'center' | 'right';
   }
 
   interface LineBlock extends BlockBase {
@@ -115,8 +180,51 @@ declare namespace PrintStudio {
     totalsLabel?: string;
   }
 
-  type SectionBlock = TextBlock | ImageBlock | LineBlock | SpacerBlock;
+  type SectionBlock = TextBlock | ImageBlock | LineBlock | SpacerBlock | ShapeBlock | BarcodeBlock | QRCodeBlock;
   type BodyBlock = SectionBlock | TableBlock | PageBreakBlock;
+  /** An element placed at x/y (mm) on the page or on a label. */
+  type FreeElement = (TextBlock | ImageBlock | LineBlock | ShapeBlock | BarcodeBlock | QRCodeBlock) & FreePosition;
+
+  interface Watermark {
+    text: string;
+    /** In pt. Default 72. */
+    fontSize?: number;
+    /** Degrees. Default -35. */
+    angle?: number;
+    /** 0–1. Default 0.12. */
+    opacity?: number;
+    color?: string;
+    fontFamily?: string;
+    /** 'front' (default) or behind the content. */
+    layer?: 'front' | 'back';
+  }
+
+  interface Background {
+    /** http(s), relative or data:image URL. */
+    src: string;
+    opacity?: number;
+    fit?: 'contain' | 'cover' | 'stretch';
+    /** false = only a guide in the editor (e.g. a scanned pre-printed form). Default true. */
+    print?: boolean;
+  }
+
+  /** One label per record of data[source], laid out in a grid. Header, footer and content are not printed. */
+  interface Labels {
+    enabled: boolean;
+    source: string;
+    columns: number;
+    rows: number;
+    /** Label size and gaps in mm. The first label starts at the top/left page margins. */
+    width: number;
+    height: number;
+    gapX?: number;
+    gapY?: number;
+    /** Leave the first N positions empty (labels already used on the sheet). */
+    skip?: number;
+    /** Show label outlines in the editor. */
+    outline?: boolean;
+    elements: FreeElement[];
+  }
 
   interface Column {
     /** Proportional width (columns of a row are normalised to 100%). */
@@ -155,6 +263,13 @@ declare namespace PrintStudio {
     header?: Section;
     footer?: Section;
     body?: BodyBlock[];
+    /** Elements at a fixed x/y position on the page. */
+    floating?: FreeElement[];
+    labels?: Labels;
+    watermark?: Watermark;
+    background?: Background;
+    /** Editor guides, in mm from the page's left/top edge. */
+    guides?: { x?: number[]; y?: number[] };
   }
 
   // ---------------------------------------------------------------- options
@@ -192,11 +307,13 @@ declare namespace PrintStudio {
     | 'structure' | 'dragdrop' | 'resize' | 'layout' | 'position'
     | 'text' | 'text.content' | 'text.inline' | 'text.fontSize' | 'text.style' | 'text.align' | 'text.fontFamily' | 'text.color' | 'text.autoShrink'
     | 'image' | 'image.source' | 'image.size' | 'image.align'
-    | 'line' | 'spacer'
+    | 'text.rich'
+    | 'line' | 'spacer' | 'shape' | 'barcode' | 'qrcode'
+    | 'floating' | 'labels' | 'watermark' | 'background' | 'rulers' | 'snap'
     | 'table' | 'table.source' | 'table.style' | 'table.behavior'
     | 'table.columns' | 'table.columns.label' | 'table.columns.width' | 'table.columns.align' | 'table.columns.fontSize'
     | 'table.columns.style' | 'table.columns.format' | 'table.columns.total' | 'table.columns.visible'
-    | 'export' | 'export.print' | 'export.pdf' | 'export.png'
+    | 'export' | 'export.print' | 'export.pdf' | 'export.png' | 'export.xlsx' | 'export.docx'
     | 'save' | 'zoom'
     | (string & {});
 
@@ -219,7 +336,11 @@ declare namespace PrintStudio {
     /** Render inside this element instead of a modal. */
     container?: HTMLElement;
     /** Restrict the left-panel tabs. */
-    tabs?: Array<'page' | 'header' | 'footer' | 'body'>;
+    tabs?: Array<'page' | 'header' | 'footer' | 'body' | 'floating' | 'labels'>;
+    /** Show rulers (default true; can be toggled in the editor). */
+    rulers?: boolean;
+    /** Snap free elements to guides, margins and other elements (default true). */
+    snap?: boolean;
     /** Turn off features or specific fields. */
     disable?: Permission[];
     /** Preview + export only. */
@@ -241,7 +362,9 @@ declare namespace PrintStudio {
   }
 
   interface ExportOptions extends RenderOptions {
-    /** Default 200. */
+    /** PDF only: 'vector' (default, selectable text) or 'raster' (one image per page). */
+    mode?: 'vector' | 'raster';
+    /** Raster output. Default 200. */
     dpi?: number;
     /** Image MIME type for toImages. Default 'image/png'. */
     type?: string;
@@ -260,6 +383,8 @@ declare namespace PrintStudio {
     print(): Promise<void>;
     toPDF(options?: ExportOptions): Promise<Blob>;
     toImages(options?: ExportOptions): Promise<Blob[]>;
+    toXLSX(options?: RenderOptions): Promise<Blob>;
+    toDOCX(options?: RenderOptions): Promise<Blob>;
     close(): void;
     destroy(): void;
   }
@@ -286,8 +411,14 @@ declare namespace PrintStudio {
     theme: Theme;
     labels: Record<string, string>;
     lang: string;
-    libs: { html2canvas: string; jspdf: string };
+    /** Loaded on demand with Subresource Integrity. */
+    libs: { html2canvas: { url: string; integrity: string }; jspdf: { url: string; integrity: string } };
+    /** Largest image accepted by the editor's upload buttons, in bytes. Default 2 MB. */
+    maxUploadBytes: number;
   };
+  /** Common label sheets: [name, settings]. */
+  const LABEL_PRESETS: Array<[string, { size: PageSize; columns: number; rows: number; width: number; height: number; gapX: number; gapY: number; top: number; left: number }]>;
+  const BARCODE_FORMATS: BarcodeFormat[];
 
   function open(options?: EditorOptions): Editor;
   function render(template: Template, data: Record<string, unknown> | undefined, container: HTMLElement, options?: RenderOptions): RenderResult;
@@ -297,6 +428,14 @@ declare namespace PrintStudio {
   function print(template: Template, data?: Record<string, unknown>, options?: HTMLOptions): Promise<void>;
   function toPDF(template: Template, data?: Record<string, unknown>, options?: ExportOptions): Promise<Blob>;
   function toImages(template: Template, data?: Record<string, unknown>, options?: ExportOptions): Promise<Blob[]>;
+  /** Excel workbook: header, tables (numbers, dates, SUM totals) and footer. */
+  function toXLSX(template: Template, data?: Record<string, unknown>, options?: RenderOptions): Promise<Blob>;
+  /** Word document with header, footer, text, images and tables. */
+  function toDOCX(template: Template, data?: Record<string, unknown>, options?: RenderOptions): Promise<Blob>;
+  function qrcode(text: string, options?: { ecc?: 'L' | 'M' | 'Q' | 'H'; color?: string; margin?: number }): SVGSVGElement;
+  function barcode(value: string, format?: BarcodeFormat, options?: { color?: string; quiet?: boolean }): { svg: SVGSVGElement; text: string; modules: number };
+  /** Keeps only the formatting allowed in rich text. */
+  function sanitizeHTML(html: string): string;
   function compose(...parts: Array<Partial<Template> | null | undefined>): Template;
   function normalize(template?: Partial<Template>): Template;
   function defaultTemplate(): Template;

@@ -1,7 +1,7 @@
 {
   "name": "@andrefmsouza/print-studio",
-  "version": "0.2.0",
-  "description": "Visual print-layout editor for the web: design headers, footers and reports in mm/pt, edit them on the page, and print exactly what you see (HTML, PDF or PNG).",
+  "version": "0.3.0",
+  "description": "Visual print-layout editor for the web: design headers, footers, reports and label sheets in mm/pt, edit them on the page, and print exactly what you see (HTML, vector PDF, PNG, Excel, Word).",
   "keywords": [
     "print",
     "printing",
@@ -14,7 +14,12 @@
     "pdf",
     "pagination",
     "a4",
-    "editor"
+    "editor",
+    "labels",
+    "barcode",
+    "qrcode",
+    "xlsx",
+    "docx"
   ],
   "license": "MIT",
   "author": "André Souza",
@@ -60,15 +65,23 @@
     "build": "node scripts/build.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -p types/tsconfig.json",
-    "check": "npm run lint && npm run typecheck && npm run build",
+    "test:node": "node --test tests/node.test.mjs",
+    "test:browser": "playwright test",
+    "test": "npm run build && npm run test:node && npm run test:browser",
+    "check": "npm run lint && npm run typecheck && npm test",
     "demo": "npx --yes http-server -c-1 -p 5179 .",
     "prepublishOnly": "npm run check"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
-    "esbuild": "^0.24.2",
+    "@playwright/test": "^1.65.2",
+    "esbuild": "^0.28.2",
     "eslint": "^9.17.0",
+    "fflate": "^0.8.3",
     "globals": "^15.14.0",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
+    "jsqr": "^1.4.0",
     "typescript": "^5.7.2"
   }
 }
