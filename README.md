@@ -286,7 +286,7 @@ Templates and data are treated as untrusted: values are inserted as text, rich t
 ```bash
 npm install
 npx playwright install chromium   # once
-npm run check   # eslint + type definitions + build + tests
+npm run check   # eslint + type definitions + build + tests (npm publish runs the same, minus the browser tests)
 npm run build   # dist/print-studio.js, .min.js, .mjs and dist/locales/*.mjs
 npm test        # Node tests + browser tests (Playwright); PW_CHANNEL=msedge uses an installed Edge
 npm run demo

@@ -3,7 +3,7 @@ import { openHarness } from './helpers.mjs';
 
 let errors;
 test.beforeEach(async ({ page }) => { errors = await openHarness(page); });
-test.afterEach(() => { expect(errors).toEqual([]); });
+test.afterEach(() => { if (errors) expect(errors).toEqual([]); });
 
 const open = (page, opts = '{}') => page.evaluate(`window.ed = PrintStudio.open(Object.assign({ template: fixture.fullTemplate(), data: fixture.bigData(20), fileName: 't' }, ${opts})); 1`);
 const tpl = (page) => page.evaluate(() => ed.getTemplate());

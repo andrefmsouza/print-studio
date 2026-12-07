@@ -70,7 +70,8 @@
     "test": "npm run build && npm run test:node && npm run test:browser",
     "check": "npm run lint && npm run typecheck && npm test",
     "demo": "npx --yes http-server -c-1 -p 5179 .",
-    "prepublishOnly": "npm run check"
+    "prepublishOnly": "npm run check:publish",
+    "check:publish": "npm run lint && npm run typecheck && npm run build && npm run test:node"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

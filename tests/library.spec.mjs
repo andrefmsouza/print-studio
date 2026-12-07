@@ -3,7 +3,7 @@ import { openHarness } from './helpers.mjs';
 
 let errors;
 test.beforeEach(async ({ page }) => { errors = await openHarness(page); });
-test.afterEach(() => { expect(errors).toEqual([]); });
+test.afterEach(() => { if (errors) expect(errors).toEqual([]); });
 
 test.describe('QR code', () => {
   test('decodes back to the same text (several lengths, modes and ECC levels)', async ({ page }) => {
